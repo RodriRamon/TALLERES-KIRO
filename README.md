@@ -6,8 +6,8 @@ Landing de **Talleres Kiro S.C.P.** (Sabiñánigo, Huesca): calderería, soldadu
 - `index.html` — página principal (HTML, CSS y JS en un único archivo).
 - `legal.html` — aviso legal, privacidad y cookies (con marcadores pendientes de revisar).
 - `logo-talleres-kiro.png` — logotipo con fondo transparente (usado en la web).
-- `Logotipo_Kiro.jpg` — logotipo original.
 - `favicon.png`, `apple-touch-icon.png` — iconos.
+- `Logotipo_Kiro.jpg` — logotipo original.
 
 ## Pendiente
 - Formulario: sustituir `[ID_FORMSPREE]` en `index.html` por el ID de Formspree (o el endpoint de otro servicio). Hasta entonces, el formulario ofrece enviar la solicitud por email.
