@@ -385,14 +385,11 @@
 
     <div class="contacto">
       <!--
-        CONFIGURACIÓN DEL FORMULARIO
-        Sustituye [ID_FORMSPREE] por el ID de tu formulario de Formspree (https://formspree.io),
-        o cambia la URL de "action" por la de Getform o la de un backend propio.
-        Los archivos adjuntos necesitan un plan o servicio que admita subidas de archivos.
+        FORMULARIO
+        No envía ni guarda datos: prepara un mensaje de WhatsApp o un email que envía el propio visitante.
       -->
-      <form class="formulario revelar" id="formulario" action="https://formspree.io/f/[ID_FORMSPREE]" method="POST" enctype="multipart/form-data" novalidate>
+      <form class="formulario revelar" id="formulario" action="mailto:tallereskiro@hotmail.com" method="POST" enctype="text/plain" novalidate>
         <h3>Solicitar presupuesto</h3>
-        <input type="hidden" name="_subject" value="Nueva solicitud de presupuesto - Web Talleres Kiro">
         <div class="fila">
           <div class="campo"><label for="nombre">Nombre <span class="req">*</span></label><input id="nombre" name="nombre" type="text" autocomplete="name" required><span class="campo__error">Indica tu nombre.</span></div>
           <div class="campo"><label for="telefono">Teléfono <span class="req">*</span></label><input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9+\s()-]{9,}"><span class="campo__error">Indica un teléfono válido.</span></div>
@@ -426,20 +423,13 @@
           </div>
         </div>
         <div class="campo"><label for="ubicacion">Ubicación de la obra o trabajo</label><input id="ubicacion" name="ubicacion" type="text" placeholder="Localidad o dirección"></div>
-        <div class="campo"><label for="descripcion">Descripción del proyecto <span class="req">*</span></label><textarea id="descripcion" name="descripcion" required placeholder="Medidas aproximadas, material, cantidad, plazos…"></textarea><span class="campo__error">Describe brevemente el trabajo.</span></div>
-        <div class="campo">
-          <label for="archivos">Adjuntar planos o fotos</label>
-          <div class="subida" id="zonaSubida">
-            <input id="archivos" name="archivos" type="file" multiple accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png">
-            <svg class="icono"><use href="#i-subir"/></svg>
-            <strong>Arrastra los archivos o haz clic para elegirlos</strong>
-            <small>PDF, DWG, DXF, JPG o PNG · máximo 10 MB por archivo</small>
-          </div>
-          <ul class="archivos" id="listaArchivos"></ul>
-          <span class="campo__error" id="errorArchivos">Algún archivo no es válido o supera los 10 MB.</span>
-        </div>
+        <div class="campo"><label for="descripcion">Descripción del proyecto <span class="req">*</span></label><textarea id="descripcion" name="descripcion" required maxlength="1000" placeholder="Medidas aproximadas, material, cantidad, plazos…"></textarea><span class="campo__error">Describe brevemente el trabajo.</span></div>
+        <p style="margin:0 0 16px;font-size:15px">¿Tienes planos o fotos? Adjúntalos en el mensaje antes de enviarlo.</p>
         <label class="privacidad"><input type="checkbox" name="privacidad" id="privacidad" required> <span>He leído y acepto la <a href="legal.html#privacidad">política de privacidad</a>. <span class="req">*</span></span></label>
-        <button type="submit" class="btn btn--rojo"><svg class="icono"><use href="#i-flecha"/></svg>Enviar solicitud</button>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:12px">
+          <button type="submit" name="via" value="whatsapp" class="btn btn--whatsapp" style="padding-left:12px;padding-right:12px;white-space:normal"><svg class="icono" style="fill:currentColor;stroke:none"><use href="#i-wa"/></svg>Enviar por WhatsApp</button>
+          <button type="submit" name="via" value="email" class="btn btn--rojo" style="padding-left:12px;padding-right:12px;white-space:normal"><svg class="icono"><use href="#i-mail"/></svg>Enviar por email</button>
+        </div>
         <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
       </form>
 
@@ -586,25 +576,6 @@
   lb.addEventListener('click', function(e){ if (e.target === lb) cerrarLb(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && lb.classList.contains('abierto')) cerrarLb(); });
 
-  /* ---------- Archivos adjuntos ---------- */
-  var MAX = 10 * 1024 * 1024, EXT = /\.(pdf|dwg|dxf|jpe?g|png)$/i;
-  var inputArch = document.getElementById('archivos'), lista = document.getElementById('listaArchivos'), zona = document.getElementById('zonaSubida');
-  function tam(b){ return b > 1048576 ? (b/1048576).toFixed(1) + ' MB' : Math.ceil(b/1024) + ' KB'; }
-  function archivosValidos(){
-    var ok = true; lista.innerHTML = '';
-    Array.prototype.forEach.call(inputArch.files, function(f){
-      var valido = EXT.test(f.name) && f.size <= MAX; if (!valido) ok = false;
-      var li = document.createElement('li'); li.textContent = f.name;
-      var s = document.createElement('span'); s.textContent = valido ? tam(f.size) : 'No válido'; if (!valido) s.style.color = '#B3261E';
-      li.appendChild(s); lista.appendChild(li);
-    });
-    inputArch.closest('.campo').classList.toggle('error', !ok);
-    return ok;
-  }
-  inputArch.addEventListener('change', archivosValidos);
-  ['dragenter','dragover'].forEach(function(ev){ zona.addEventListener(ev, function(){ zona.classList.add('arrastrando'); }); });
-  ['dragleave','drop'].forEach(function(ev){ zona.addEventListener(ev, function(){ zona.classList.remove('arrastrando'); }); });
-
   /* ---------- Validación y envío del formulario ---------- */
   var form = document.getElementById('formulario'), msg = document.getElementById('formMsg');
   function validar(){
@@ -614,7 +585,6 @@
       el.closest('.campo').classList.toggle('error', !valido);
       if (!valido) ok = false;
     });
-    if (!archivosValidos()) ok = false;
     if (!document.getElementById('privacidad').checked){ ok = false; }
     return ok;
   }
@@ -629,31 +599,24 @@
       var primero = form.querySelector('.campo.error input, .campo.error textarea'); if (primero) primero.focus();
       return;
     }
-    /* Si el formulario aún no está configurado, se ofrece el envío por email */
-    if (form.action.indexOf('[ID_FORMSPREE]') !== -1 || form.action.indexOf('%5BID_FORMSPREE%5D') !== -1){
-      var d = new FormData(form);
-      var cuerpo = 'Nombre: ' + d.get('nombre') + '\nTeléfono: ' + d.get('telefono') + '\nTipo de cliente: ' + d.get('tipo_cliente') +
-        '\nEmail: ' + d.get('email') + '\nServicio: ' + (d.get('servicio') || '-') + '\nUbicación: ' + (d.get('ubicacion') || '-') +
-        '\n\nDescripción:\n' + d.get('descripcion');
-      msg.className = 'form-msg aviso';
-      msg.innerHTML = 'El envío automático está pendiente de configurar. Puedes <a href="mailto:tallereskiro@hotmail.com?subject=' +
-        encodeURIComponent('Solicitud de presupuesto - ' + d.get('nombre')) + '&body=' + encodeURIComponent(cuerpo) +
-        '">enviar la solicitud por email</a> (adjunta los planos en el correo) o llamar al <a href="tel:+34974483248">974 48 32 48</a>.';
-      return;
+    /* Prepara el mensaje y abre WhatsApp o el correo; lo envía el visitante */
+    var via = e.submitter && e.submitter.value === 'email' ? 'email' : 'whatsapp';
+    var d = new FormData(form), v = function(c){ return (d.get(c) || '').toString().trim() || '-'; };
+    var texto = ['Hola, quería solicitar un presupuesto.', '', 'Nombre: ' + v('nombre'), 'Teléfono: ' + v('telefono'), 'Email: ' + v('email'),
+      'Tipo de cliente: ' + v('tipo_cliente'), 'Servicio: ' + v('servicio'), 'Ubicación: ' + v('ubicacion'), '', 'Descripción:', v('descripcion')].join('\r\n');
+    var enlace = document.createElement('a');
+    if (via === 'email'){
+      enlace.href = 'mailto:tallereskiro@hotmail.com?subject=' + encodeURIComponent('Solicitud de presupuesto - ' + v('nombre')) + '&body=' + encodeURIComponent(texto);
+      enlace.textContent = 'Abrir el correo';
+    } else {
+      enlace.href = 'https://wa.me/34615067653?text=' + encodeURIComponent(texto.replace(/\r/g, ''));
+      enlace.target = '_blank'; enlace.rel = 'noopener'; enlace.textContent = 'Abrir WhatsApp';
     }
-    var boton = form.querySelector('button[type=submit]'); boton.disabled = true;
-    fetch(form.action, {method:'POST', body:new FormData(form), headers:{'Accept':'application/json'}})
-      .then(function(r){
-        if (!r.ok) throw new Error();
-        form.reset(); lista.innerHTML = '';
-        msg.className = 'form-msg ok';
-        msg.textContent = 'Solicitud enviada. Te responderemos lo antes posible en horario de lunes a viernes, de 7:00 a 15:00 h.';
-      })
-      .catch(function(){
-        msg.className = 'form-msg aviso';
-        msg.innerHTML = 'No se ha podido enviar. Llámanos al <a href="tel:+34974483248">974 48 32 48</a> o escribe a <a href="mailto:tallereskiro@hotmail.com">tallereskiro@hotmail.com</a>.';
-      })
-      .finally(function(){ boton.disabled = false; });
+    msg.className = 'form-msg aviso';
+    msg.textContent = 'Falta un paso: revisa el mensaje' + (via === 'email' ? ' en tu correo' : ' en WhatsApp') + ', añade los planos o fotos y pulsa enviar. ¿No se ha abierto? ';
+    msg.appendChild(enlace);
+    msg.appendChild(document.createTextNode(' o llámanos al 974 48 32 48.'));
+    enlace.click();
   });
 })();
 </script>
